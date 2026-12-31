@@ -12,7 +12,7 @@ Windows run
     .\paper-26.3\gradlew.bat -p paper-26.3 build
 
 On Unix use `./paper-26.3/gradlew -p paper-26.3 build`.
-The output is `paper-26.3/build/libs/Knockout-Paper-1.7.0-paper26.3-storage.1.jar`.
+The output is `paper-26.3/build/libs/Knockout-Paper-1.7.0-paper26.3-storage.2.jar`.
 The wrapper downloads Gradle and Paper's development bundle on first use.
 
 This build targets Paper 26.3 using Mojang mappings. It does not bundle the

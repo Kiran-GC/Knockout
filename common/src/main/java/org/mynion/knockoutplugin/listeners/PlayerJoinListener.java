@@ -26,12 +26,12 @@ public class PlayerJoinListener implements Listener {
                     if (!player.isOnline() || manager.npcExists(player)) return;
                     try {
                         var killer = snapshot.killerId() == null ? null : Bukkit.getEntity(snapshot.killerId());
+                        var source = DamageSource.builder(DamageType.GENERIC);
+                        if (killer != null) source.withDirectEntity(killer).withCausingEntity(killer);
+                        var restoredSource = source.build();
                         manager.restoreKnockout(player, killer, snapshot.seconds(), snapshot.previousMode());
                         var npc = manager.getNpc(player);
                         if (npc == null) return;
-                        var source = DamageSource.builder(DamageType.GENERIC);
-                        if (killer != null) source.withCausingEntity(killer);
-                        var restoredSource = source.build();
                         npc.setKnockoutDamageSource(restoredSource);
                         npc.setLastDamageSource(restoredSource);
                         player.setHealth(Math.max(0.01, Math.min(snapshot.health(), player.getMaxHealth())));
