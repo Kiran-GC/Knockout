@@ -133,6 +133,7 @@ public class NpcManager {
     // End knockout for a player
     public void endKnockout(Player p, boolean killPlayer) {
         NpcModel npc = getNpc(p);
+        if (npc == null || npc.isEnding()) return;
         GameMode previousGameMode = npc.getPreviousGameMode();
 
         endKnockoutTemporary(p, killPlayer);
@@ -147,6 +148,7 @@ public class NpcManager {
 
     public void endKnockoutTemporary(Player p, boolean killPlayer) {
         NpcModel npc = getNpc(p);
+        if (npc == null || !npc.beginEnding()) return;
 
         // Leave vehicle
         if (p.isInsideVehicle()) {
@@ -163,7 +165,8 @@ public class NpcManager {
                 } else {
                     damageSource = npc.getLastDamageSource();
                 }
-                p.damage(p.getHealth(), damageSource);
+                if (damageSource != null) p.damage(p.getHealth(), damageSource);
+                else p.damage(p.getHealth());
             }
             // Sets a player killer
             else if (getKiller(p) != null) {
@@ -231,7 +234,10 @@ public class NpcManager {
         new BukkitRunnable() {
             @Override
             public void run() {
-                if (!Knockout.getNpcManager().npcExists(p)) this.cancel();
+                if (!Knockout.getNpcManager().npcExists(p)) {
+                    this.cancel();
+                    return;
+                }
 
                 versionController.removeParrotFromShoulder(p, true);
                 versionController.removeParrotFromShoulder(p, false);
@@ -269,7 +275,7 @@ public class NpcManager {
             formattedTime = time.format(DateTimeFormatter.ofPattern("H:mm:ss"));
         }
 
-        npc.setKnockoutCooldown(seconds);
+        npc.setKnockoutCooldown(Math.max(1, seconds));
         if (seconds > 0) {
             MessageUtils.sendTitle(p, "knockout-title", "knockout-subtitle", new HashMap<>(Map.of("%timer%", formattedTime)), new HashMap<>(Map.of("%timer%", formattedTime)), 1, 20 * 3600, 1);
         }

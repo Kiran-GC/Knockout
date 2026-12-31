@@ -11,6 +11,10 @@ import com.sk89q.worldguard.protection.regions.RegionContainer;
 import com.sk89q.worldguard.protection.regions.RegionQuery;
 import com.sk89q.worldguard.session.SessionManager;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import com.sk89q.worldguard.protection.flags.StateFlag;
 import org.mynion.knockoutplugin.Knockout;
 import org.mynion.knockoutplugin.utils.NpcManager;
 import org.mynion.knockoutplugin.utils.NpcModel;
@@ -18,6 +22,31 @@ import org.mynion.knockoutplugin.utils.NpcModel;
 import java.util.UUID;
 
 public class WorldGuardAdapter {
+    public static boolean canKnockOut(Player victim, EntityDamageEvent event) {
+        Player actor;
+        StateFlag flag;
+        if (event.getCause() == EntityDamageEvent.DamageCause.FALL) {
+            actor = victim;
+            flag = Flags.FALL_DAMAGE;
+        } else if (event instanceof EntityDamageByEntityEvent hit) {
+            if (hit.getDamager() instanceof Player player) {
+                actor = player;
+            } else if (hit.getDamager() instanceof Projectile projectile
+                    && projectile.getShooter() instanceof Player player) {
+                actor = player;
+            } else {
+                return true;
+            }
+            flag = Flags.PVP;
+        } else {
+            return true;
+        }
+        LocalPlayer local = WorldGuardPlugin.inst().wrapPlayer(actor);
+        SessionManager sessions = WorldGuard.getInstance().getPlatform().getSessionManager();
+        if (sessions.hasBypass(local, local.getWorld())) return true;
+        RegionQuery query = WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery();
+        return query.testState(BukkitAdapter.adapt(victim.getLocation()), local, flag);
+    }
     public static boolean canEnterRegion(Player p) {
         NpcManager npcManager = Knockout.getNpcManager();
         if (!npcManager.npcExists(p)) return true;

@@ -3,6 +3,10 @@ package org.mynion.knockoutplugin.listeners;
 import org.bukkit.Bukkit;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.EventPriority;
+import org.mynion.knockoutplugin.compatibility.WorldGuardAdapter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -13,15 +17,30 @@ import org.mynion.knockoutplugin.Knockout;
 import org.mynion.knockoutplugin.utils.NpcManager;
 
 public class PlayerDamageListener implements Listener {
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerDamage(EntityDamageEvent e) {
         NpcManager NpcManager = Knockout.getNpcManager();
         if (e.getEntity() instanceof Player p) {
+            if (NpcManager.npcExists(p)) {
+                if (NpcManager.getNpc(p).isEnding()) return;
+                if (e instanceof EntityDamageByEntityEvent hit) {
+                    Entity damager = hit.getDamager();
+                    boolean mobHit = damager instanceof LivingEntity && !(damager instanceof Player);
+                    if (damager instanceof Projectile projectile
+                            && projectile.getShooter() instanceof LivingEntity
+                            && !(projectile.getShooter() instanceof Player)) mobHit = true;
+                    if (mobHit) {
+                        e.setCancelled(true);
+                        return;
+                    }
+                }
+            }
 
             // Cancel damage for carried players
             if (e instanceof EntityDamageByEntityEvent ebyEntity) {
                 if (NpcManager.npcExists(p) && ebyEntity.getDamager() instanceof Player && !NpcManager.getNpc(p).isVulnerableByPlayerWhenCarried()) {
                     e.setCancelled(true);
+                    return;
                 }
             }
 
@@ -44,6 +63,10 @@ public class PlayerDamageListener implements Listener {
                             damageSource = NpcManager.getNpc(p).getLastDamageSource();
                         }
 
+                        if (damageSource == null) {
+                            NpcManager.endKnockout(p, false);
+                            return;
+                        }
                         if (damageSource.getDamageType() != e.getDamageSource().getDamageType() || damageSource.getCausingEntity() != e.getDamageSource().getCausingEntity()) {
                             // Replace normal damage event with attacker damage event
                             e.setCancelled(true);
@@ -93,6 +116,9 @@ public class PlayerDamageListener implements Listener {
                         NpcManager.endKnockout(p, false);
                     }
                 } else if (e.getCause() != EntityDamageEvent.DamageCause.KILL) {
+
+                    if (Bukkit.getPluginManager().isPluginEnabled("WorldGuard")
+                            && !WorldGuardAdapter.canKnockOut(p, e)) return;
 
                     // Check world white/black list
                     if (Knockout.getPlugin().getConfig().getList("world-blacklist").contains(p.getWorld().getName()))

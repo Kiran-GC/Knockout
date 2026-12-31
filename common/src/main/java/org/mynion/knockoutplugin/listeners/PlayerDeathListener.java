@@ -41,7 +41,7 @@ public class PlayerDeathListener implements Listener {
         if (NpcManager.npcExists(p)) {
 
             // End knockout
-            NpcManager.endKnockout(p, false);
+            if (!NpcManager.getNpc(p).isEnding()) NpcManager.endKnockout(p, false);
 
             // Custom spawn location for 1.20.6+ versions
         } else if (Knockout.getVersion().startsWith("1.2")) {

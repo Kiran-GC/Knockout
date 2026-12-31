@@ -12,7 +12,7 @@ Windows run
     .\paper-26.3\gradlew.bat -p paper-26.3 build
 
 On Unix use `./paper-26.3/gradlew -p paper-26.3 build`.
-The output is `paper-26.3/build/libs/Knockout-Paper-1.6.1-paper26.3-dev.jar`.
+The output is `paper-26.3/build/libs/Knockout-Paper-1.6.1-paper26.3-fixes-dev.jar`.
 The wrapper downloads Gradle and Paper's development bundle on first use.
 
 This build targets Paper 26.3 using Mojang mappings. It does not bundle the
@@ -34,3 +34,16 @@ verification. Keep the original JAR and backup available for rollback.
 
 The upstream GPL-3.0 license is in `LICENSE`. If distributing the modified JAR,
 provide corresponding source under the GPL terms.
+
+## Reimplemented 1.7.0 fixes
+
+This port independently addresses the issues described in the 1.7.0 release
+notes. It prevents mob targeting and damage against downed players, guards
+against reentrant knockout cleanup on timeout, respects WorldGuard PvP and
+fall-damage flags when deciding whether to knock a player out, and allows
+Adventure mode during a knockout.
+
+The original 1.7.0 implementation was not available in the public source
+checkout. These changes require in-game verification, particularly timeout
+with death-on-end enabled and WorldGuard region overrides. This build still
+targets Paper 26.3 only. Separate adapters are needed for 26.1 and 26.2.

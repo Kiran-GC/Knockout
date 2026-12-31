@@ -32,6 +32,7 @@ public abstract class NpcModel {
     private DamageSource knockoutDamageSource;
     private DamageSource lastDamageSource;
     private boolean isDead;
+    private boolean ending;
     private Location lastLocation;
 
     public NpcModel(Player player, ArmorStand armorStand, GameMode previousGameMode, @Nullable Entity killer) {
@@ -84,6 +85,7 @@ public abstract class NpcModel {
     }
 
     public void setKnockoutCooldown(int knockoutCooldown) {
+        if (ending) return;
         this.knockoutCooldown = knockoutCooldown;
         if (knockoutCooldown <= 0) {
             if (Knockout.getPlugin().getConfig().getBoolean("death-on-end")) {
@@ -148,6 +150,16 @@ public abstract class NpcModel {
 
     public void setLastDamageSource(DamageSource lastDamageSource) {
         this.lastDamageSource = lastDamageSource;
+    }
+
+    public boolean isEnding() {
+        return ending;
+    }
+
+    public boolean beginEnding() {
+        if (ending) return false;
+        ending = true;
+        return true;
     }
 
     public boolean isDead() {

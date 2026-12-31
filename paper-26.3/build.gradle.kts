@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "org.mynion"
-version = "1.6.1-paper26.3-dev"
+version = "1.6.1-paper26.3-fixes-dev"
 
 repositories {
     mavenCentral()
@@ -41,7 +41,7 @@ tasks.jar {
 
 tasks.processResources {
     filesMatching("plugin.yml") {
-        filter { line -> line.replace("version: 1.6.1", "version: 1.6.1-paper26.3-dev").replace("api-version: '1.19'", "api-version: '26.3'").replace("softdepend: [TAB, PlaceholderAPI, WorldGuard]", "softdepend: [TAB, PlaceholderAPI, WorldGuard, PvPManager]") }
+        filter { line -> line.replace("version: 1.6.1", "version: 1.6.1-paper26.3-fixes-dev").replace("api-version: '1.19'", "api-version: '26.3'").replace("softdepend: [TAB, PlaceholderAPI, WorldGuard]", "softdepend: [TAB, PlaceholderAPI, WorldGuard, PvPManager]") }
     }
 }
 
