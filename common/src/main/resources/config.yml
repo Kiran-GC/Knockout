@@ -264,3 +264,9 @@ console-after-revive-commands:
 # Save disconnected and shutdown knockouts to plugins/Knockout/knockouts.db.
 # Offline timers are paused. Normal quits still follow end-knockout-on-quit.
 persist-knockouts: true
+
+# Shown privately when the knockout timer expires and death-on-end is false.
+# Set any value to '' to disable that message or title line.
+auto-revived-message: '&aYou recovered automatically.'
+auto-revived-title: '&aYou recovered!'
+auto-revived-subtitle: '&7Your knockout timer ended.'

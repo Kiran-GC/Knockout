@@ -95,7 +95,7 @@ public abstract class NpcModel {
                     isDead = true;
                 }
             } else {
-                Knockout.getNpcManager().revivePlayer(player);
+                Knockout.getNpcManager().autoRevivePlayer(player);
             }
 
         } else {

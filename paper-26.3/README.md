@@ -12,7 +12,7 @@ Windows run
     .\paper-26.3\gradlew.bat -p paper-26.3 build
 
 On Unix use `./paper-26.3/gradlew -p paper-26.3 build`.
-The output is `paper-26.3/build/libs/Knockout-Paper-1.7.0-paper26.3-storage.jar`.
+The output is `paper-26.3/build/libs/Knockout-Paper-1.7.0-paper26.3-storage.1.jar`.
 The wrapper downloads Gradle and Paper's development bundle on first use.
 
 This build targets Paper 26.3 using Mojang mappings. It does not bundle the
@@ -67,3 +67,15 @@ UUID. If the killer is no longer loaded, the original damage source cannot be
 reconstructed. Unexpected crashes can lose active knockouts because they are
 not written continuously. If SQLite cannot open or write, the plugin logs the
 error and retains the snapshot in memory for the current session.
+## Rejoin and automatic recovery messages
+
+Restoring a saved knockout skips the original knockout notifications and
+knockout console commands. The player still receives their private timer title.
+
+When `death-on-end: false`, timer expiry uses the following private messages.
+Missing keys are appended to existing config files. Set values to `''` to
+disable them.
+
+    auto-revived-message: '&aYou recovered automatically.'
+    auto-revived-title: '&aYou recovered!'
+    auto-revived-subtitle: '&7Your knockout timer ended.'

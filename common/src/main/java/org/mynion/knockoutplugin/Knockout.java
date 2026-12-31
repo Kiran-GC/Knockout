@@ -48,7 +48,7 @@ public final class Knockout extends JavaPlugin {
 
         getConfig().options().copyDefaults(true);
         saveDefaultConfig();
-        addStorageConfigIfMissing();
+        addMissingConfigOptions();
         storage = new KnockoutStorage(this, getConfig().getBoolean("persist-knockouts", true));
         loadAliases();
         getServer().getPluginManager().registerEvents(new PlayerDamageListener(), this);
@@ -113,19 +113,31 @@ public final class Knockout extends JavaPlugin {
         }
     }
 
-    private void addStorageConfigIfMissing() {
+    private void addMissingConfigOptions() {
         var file = getDataFolder().toPath().resolve("config.yml");
         if (!Files.exists(file)) return;
-        // Append only the new setting so existing values, formatting and comments stay intact.
-        if (YamlConfiguration.loadConfiguration(file.toFile()).getKeys(false).contains("persist-knockouts")) return;
+        // Append missing keys only. Existing values and comments remain untouched.
+        var keys = YamlConfiguration.loadConfiguration(file.toFile()).getKeys(false);
+        var additions = new StringBuilder();
+        if (!keys.contains("persist-knockouts")) {
+            additions.append("\n# Save offline and shutdown knockouts to SQLite. Restart to apply.\npersist-knockouts: true\n");
+        }
+        if (!keys.contains("auto-revived-message")) {
+            additions.append("\n# Shown privately when the knockout timer revives a player.\nauto-revived-message: '&aYou recovered automatically.'\n");
+        }
+        if (!keys.contains("auto-revived-title")) {
+            additions.append("auto-revived-title: '&aYou recovered!'\n");
+        }
+        if (!keys.contains("auto-revived-subtitle")) {
+            additions.append("auto-revived-subtitle: '&7Your knockout timer ended.'\n");
+        }
+        if (additions.isEmpty()) return;
         try {
-            Files.writeString(file, "\n# Save offline and shutdown knockouts to SQLite. Restart to apply.\npersist-knockouts: true\n",
-                    StandardOpenOption.APPEND);
+            Files.writeString(file, additions.toString(), StandardOpenOption.APPEND);
         } catch (Exception e) {
-            getLogger().log(Level.WARNING, "Could not append the storage setting to config.yml", e);
+            getLogger().log(Level.WARNING, "Could not append missing settings to config.yml", e);
         }
     }
-
     public static KnockoutStorage getStorage() {
         return storage;
     }

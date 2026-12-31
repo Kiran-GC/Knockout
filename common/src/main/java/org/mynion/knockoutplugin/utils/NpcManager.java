@@ -36,10 +36,14 @@ public class NpcManager {
 
     // Knockout a player
     public void knockoutPlayer(Player p, @Nullable Entity damager, int time) {
-        knockoutPlayer(p, damager, time, p.getGameMode());
+        knockoutPlayer(p, damager, time, p.getGameMode(), false);
     }
 
-    public void knockoutPlayer(Player p, @Nullable Entity damager, int time, GameMode previousMode) {
+    public void restoreKnockout(Player p, @Nullable Entity damager, int time, GameMode previousMode) {
+        knockoutPlayer(p, damager, time, previousMode, true);
+    }
+
+    private void knockoutPlayer(Player p, @Nullable Entity damager, int time, GameMode previousMode, boolean restoring) {
 
         // Drop all carried knocked out players
         p.getPassengers().stream()
@@ -81,15 +85,16 @@ public class NpcManager {
         teleportMannequin(npc);
         startTimer(npc, time);
 
-        MessageUtils.sendMessage(p, "knockout-message");
-        if (damager instanceof Player damagerPlayer) {
-            MessageUtils.sendMessage(damagerPlayer, "knockout-attacker-message", new HashMap<>(Map.of("%player%", p.getName())));
-            MessageUtils.sendTitle(damagerPlayer, "knockout-attacker-title", "knockout-attacker-subtitle", new HashMap<>(Map.of("%player%", p.getName())), new HashMap<>(Map.of("%player%", p.getName())), 10, 20, 10);
+        if (!restoring) {
+            MessageUtils.sendMessage(p, "knockout-message");
+            if (damager instanceof Player damagerPlayer) {
+                MessageUtils.sendMessage(damagerPlayer, "knockout-attacker-message", new HashMap<>(Map.of("%player%", p.getName())));
+                MessageUtils.sendTitle(damagerPlayer, "knockout-attacker-title", "knockout-attacker-subtitle", new HashMap<>(Map.of("%player%", p.getName())), new HashMap<>(Map.of("%player%", p.getName())), 10, 20, 10);
+            }
+
+            runConfigCommands("console-knockout-commands", p, false);
+            runConfigCommands("console-knockout-loop-commands", p, true);
         }
-
-        runConfigCommands("console-knockout-commands", p, false);
-        runConfigCommands("console-knockout-loop-commands", p, true);
-
     }
 
     // Run commands from the config
@@ -556,11 +561,29 @@ public class NpcManager {
 
     // Revive a knocked out player
     public void revivePlayer(Player knockedOutPlayer) {
+        finishRevive(knockedOutPlayer, false);
+    }
+
+    public void autoRevivePlayer(Player knockedOutPlayer) {
+        finishRevive(knockedOutPlayer, true);
+    }
+
+    private void finishRevive(Player knockedOutPlayer, boolean automatic) {
+        if (getNpc(knockedOutPlayer) == null || getNpc(knockedOutPlayer).isEnding()) return;
         getNpc(knockedOutPlayer).setBeingRevived(false);
         endKnockout(knockedOutPlayer, false);
         resetPlayerHealth(knockedOutPlayer);
-        MessageUtils.sendMessage(knockedOutPlayer, "rescued-revived-message");
-        MessageUtils.sendTitle(knockedOutPlayer, "rescued-revived-title", "rescued-revived-subtitle", new HashMap<>(), new HashMap<>(), 10, 20 * 3, 10);
+        if (automatic) {
+            MessageUtils.sendMessage(knockedOutPlayer, "auto-revived-message");
+            String title = plugin.getConfig().getString("auto-revived-title", "");
+            String subtitle = plugin.getConfig().getString("auto-revived-subtitle", "");
+            if (!title.isEmpty() || !subtitle.isEmpty()) {
+                MessageUtils.sendTitle(knockedOutPlayer, "auto-revived-title", "auto-revived-subtitle", new HashMap<>(), new HashMap<>(), 10, 20 * 3, 10);
+            }
+        } else {
+            MessageUtils.sendMessage(knockedOutPlayer, "rescued-revived-message");
+            MessageUtils.sendTitle(knockedOutPlayer, "rescued-revived-title", "rescued-revived-subtitle", new HashMap<>(), new HashMap<>(), 10, 20 * 3, 10);
+        }
         runConfigCommands("console-after-revive-commands", knockedOutPlayer, false);
     }
 
