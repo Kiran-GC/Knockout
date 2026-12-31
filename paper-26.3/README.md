@@ -2,7 +2,7 @@
 
 This branch adds a Paper 26.3 adapter to the publicly available Knockout source.
 The upstream checkout was at 1.6.1, while the published JAR referenced in the
-reported error is 1.7.0. Changes present only in that release are not included.
+reported error is 1.7.0. The fork reimplements the documented 1.7.0 fixes independently.
 
 ## Build
 
@@ -12,7 +12,7 @@ Windows run
     .\paper-26.3\gradlew.bat -p paper-26.3 build
 
 On Unix use `./paper-26.3/gradlew -p paper-26.3 build`.
-The output is `paper-26.3/build/libs/Knockout-Paper-1.6.1-paper26.3-fixes-dev.jar`.
+The output is `paper-26.3/build/libs/Knockout-Paper-1.7.0-paper26.3.jar`.
 The wrapper downloads Gradle and Paper's development bundle on first use.
 
 This build targets Paper 26.3 using Mojang mappings. It does not bundle the
