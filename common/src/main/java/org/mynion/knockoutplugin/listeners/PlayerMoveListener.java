@@ -5,12 +5,14 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.mynion.knockoutplugin.Knockout;
 import org.mynion.knockoutplugin.utils.NpcManager;
 
 public class PlayerMoveListener implements Listener {
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onPlayerMove(PlayerMoveEvent e) {
+        if (e instanceof PlayerTeleportEvent || e.getTo() == null) return;
         Player p = e.getPlayer();
         NpcManager NpcManager = Knockout.getNpcManager();
 
@@ -27,6 +29,25 @@ public class PlayerMoveListener implements Listener {
             }
 
             e.setTo(newTo);
+            return;
+        }
+
+        // On supported versions, stop ground drift once directional input is
+        // released. Keep vehicles, falls and externally applied velocity intact.
+        if (NpcManager.npcExists(p)
+                && Knockout.getPlugin().getConfig().getBoolean("move-when-knocked-out")
+                && !p.isInsideVehicle() && !p.isInWater() && p.isOnGround()
+                && !NpcManager.getVersionController().hasDirectionalMovementInput(p)) {
+            var velocity = p.getVelocity();
+            if (velocity.getX() * velocity.getX() + velocity.getZ() * velocity.getZ() > 0.0001) return;
+            Location from = e.getFrom();
+            Location to = e.getTo();
+            if (from.getX() != to.getX() || from.getZ() != to.getZ()) {
+                Location stopped = to.clone();
+                stopped.setX(from.getX());
+                stopped.setZ(from.getZ());
+                e.setTo(stopped);
+            }
         }
     }
 

@@ -40,4 +40,9 @@ public interface VersionController {
     void removeParrotFromShoulder(Player p, boolean rightShoulder);
 
     UUID getMannequinUUID(NpcModel npc);
+
+    // Older server versions may not expose the client's directional input.
+    default boolean hasDirectionalMovementInput(Player player) {
+        return true;
+    }
 }

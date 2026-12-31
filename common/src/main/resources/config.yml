@@ -40,6 +40,9 @@ blindness-amplifier: 0
 # When true: player will be able to move when knocked out
 move-when-knocked-out: false
 
+# Log actual horizontal player movement while knocked out for troubleshooting.
+debug-knockout-movement: false
+
 # When true: player will be able to swim when knocked out
 swim-when-knocked-out: false
 

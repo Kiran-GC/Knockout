@@ -349,6 +349,10 @@ public class NpcManager {
         Player p = npc.getPlayer();
 
         new BukkitRunnable() {
+            private final boolean traceMovement = plugin.getConfig().getBoolean("debug-knockout-movement", false);
+            private Location lastTraceLocation = p.getLocation();
+            private int traceTicks;
+
             @Override
             public void run() {
                 if (!npcExists(p)) {
@@ -359,6 +363,21 @@ public class NpcManager {
                     if (!WorldGuardAdapter.canEnterRegion(p)) {
                         return;
                     }
+                }
+
+                if (traceMovement && ++traceTicks % 10 == 0) {
+                    Location current = p.getLocation();
+                    if (Objects.equals(current.getWorld(), lastTraceLocation.getWorld())) {
+                        double dx = current.getX() - lastTraceLocation.getX();
+                        double dz = current.getZ() - lastTraceLocation.getZ();
+                        if (Math.abs(dx) > 0.01 || Math.abs(dz) > 0.01) {
+                            plugin.getLogger().info(String.format(Locale.ROOT,
+                                    "Knockout movement %s: dx=%.3f dz=%.3f velocity=%s carried=%s directionalInput=%s",
+                                    p.getName(), dx, dz, p.getVelocity(), p.isInsideVehicle(),
+                                    versionController.hasDirectionalMovementInput(p)));
+                        }
+                    }
+                    lastTraceLocation = current;
                 }
 
                 npc.setLastLocation(p.getLocation());

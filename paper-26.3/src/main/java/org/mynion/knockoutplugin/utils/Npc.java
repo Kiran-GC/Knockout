@@ -12,12 +12,18 @@ import org.bukkit.entity.Player;
 
 public class Npc extends NpcModel{
     private final ServerPlayer mannequin;
+    private final MannequinMovement movement;
 
     public Npc(Player player, ServerPlayer mannequin, ArmorStand armorStand, GameMode previousGameMode, @Nullable Entity damager) {
         super(player, armorStand, previousGameMode, damager);
         this.mannequin = mannequin;
+        this.movement = new MannequinMovement(mannequin.position());
     }
     public ServerPlayer getMannequin() {
         return mannequin;
+    }
+
+    MannequinMovement getMovement() {
+        return movement;
     }
 }

@@ -43,9 +43,19 @@ import org.mynion.knockoutplugin.enums.PotionType;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public class VersionController_v26_3 implements VersionController {
+    @Override
+    public boolean hasDirectionalMovementInput(Player player) {
+        return hasDirectionalInput(player.getCurrentInput());
+    }
+
+    static boolean hasDirectionalInput(org.bukkit.Input input) {
+        return input.isForward() || input.isBackward() || input.isLeft() || input.isRight();
+    }
+
     @Override
     public void setMaxHealth(Player p) {
         AttributeInstance maxHealthAttribute = getServerPlayer(p).getAttribute(Attributes.MAX_HEALTH);
@@ -119,6 +129,7 @@ public class VersionController_v26_3 implements VersionController {
     public void sendPacket(Player p, NpcModel npcmodel, PacketType packetType) {
         ServerPlayer receiver = getServerPlayer(p);
         Packet<?> packet = createPacket((Npc) npcmodel, packetType);
+        if (packet == null) return;
         receiver.connection.send(packet);
     }
 
@@ -169,6 +180,7 @@ public class VersionController_v26_3 implements VersionController {
     @Override
     public void broadcastPacket(NpcModel npc, PacketType packetType) {
         Packet<?> packet = createPacket((Npc) npc, packetType);
+        if (packet == null) return;
         MinecraftServer server = MinecraftServer.getServer();
         List<ServerPlayer> onlinePlayers = server.getPlayerList().getPlayers();
         onlinePlayers.forEach(p -> p.connection.send(packet));
@@ -194,9 +206,20 @@ public class VersionController_v26_3 implements VersionController {
             case INFO_REMOVE -> new ClientboundPlayerInfoRemovePacket(List.of(mannequin.getGameProfile().id()));
             case REMOVE_ENTITY -> new ClientboundRemoveEntitiesPacket(mannequin.getId());
             case TELEPORT ->
-                    new ClientboundTeleportEntityPacket(mannequin.getId(), new PositionMoveRotation(new Vec3(sp.getX() - mannequin.getX(), sp.getY() + yDiff - mannequin.getY(), sp.getZ() - mannequin.getZ()), new Vec3(0, 0, 0), 0, 0), Relative.ALL, mannequin.onGround());
+                    npc.getMovement().update(mannequin.getId(),
+                            new Vec3(sp.getX(), sp.getY() + yDiff, sp.getZ()),
+                            mannequin.getYRot(), mannequin.getXRot(), npc.getPlayer().isOnGround());
 
         };
+    }
+
+    // Absolute coordinates and velocity prevent the client from retaining
+    // motion on the displayed mannequin between updates.
+    static ClientboundTeleportEntityPacket createMannequinTeleportPacket(int entityId,
+            double x, double y, double z, float yaw, float pitch, boolean onGround) {
+        return new ClientboundTeleportEntityPacket(entityId,
+                new PositionMoveRotation(new Vec3(x, y, z), Vec3.ZERO, yaw, pitch),
+                Set.of(), onGround);
     }
 
     private List<Pair<EquipmentSlot, ItemStack>> getItems(ServerPlayer sp) {
