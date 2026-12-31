@@ -112,3 +112,5 @@ buildNumber.properties
 # Common working directory
 run/
 /lib/
+
+!paper-26.3/gradle/wrapper/gradle-wrapper.jar

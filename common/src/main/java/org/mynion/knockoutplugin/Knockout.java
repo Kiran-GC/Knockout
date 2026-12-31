@@ -67,7 +67,7 @@ public final class Knockout extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new PlayerPortalListener(), this);
         getServer().getPluginManager().registerEvents(new PotionSplashListener(), this);
         if (Bukkit.getPluginManager().isPluginEnabled("PvPManager"))
-            getServer().getPluginManager().registerEvents(new PVPManagerListener(), this);
+            PVPManagerListener.register(this);
         getCommand("carry").setExecutor(new CarryCommand());
         getCommand("drop").setExecutor(new DropCommand());
         getCommand("die").setExecutor(new DieCommand());

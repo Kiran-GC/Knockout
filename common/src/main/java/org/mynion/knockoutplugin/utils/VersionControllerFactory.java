@@ -1,13 +1,13 @@
 package org.mynion.knockoutplugin.utils;
 
-import org.mynion.knockoutplugin.Knockout;
-
-import static org.bukkit.Bukkit.getServer;
 
 public class VersionControllerFactory {
     public static VersionController getNmsController(String version) {
         try {
             String className = "";
+            if (ServerVersion.isPaper263(version)) {
+                return (VersionController) Class.forName("org.mynion.knockoutplugin.utils.VersionController_v26_3").getDeclaredConstructor().newInstance();
+            }
             switch (version){
                 case "1.21-R0.1-SNAPSHOT":
                 case "1.21.1-R0.1-SNAPSHOT":
@@ -64,14 +64,13 @@ public class VersionControllerFactory {
                     className = "org.mynion.knockoutplugin.utils.VersionController_v1_19_4";
                     break;
                 default:
-                    getServer().getPluginManager().disablePlugin(Knockout.getPlugin());
-                    System.out.println("Unsupported server version: " + version);
+                    throw new IllegalArgumentException("Unsupported server version: " + version);
             }
             Class<?> clazz = Class.forName(className);
             return (VersionController) clazz.getDeclaredConstructor().newInstance();
 
         } catch (Exception e) {
-            throw new IllegalArgumentException("Could not create VersionController for server version: " + version);
+            throw new IllegalArgumentException("Could not create VersionController for server version: " + version, e);
         }
     }
 }

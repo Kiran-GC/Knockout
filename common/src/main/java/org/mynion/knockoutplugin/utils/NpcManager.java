@@ -701,7 +701,7 @@ public class NpcManager {
     }
 
     public boolean useDamageSource() {
-        return Knockout.getVersion().startsWith("1.20.4") || Knockout.getVersion().startsWith("1.20.5") || Knockout.getVersion().startsWith("1.20.6") || Knockout.getVersion().startsWith("1.21");
+        return Knockout.getVersion().startsWith("26.3") || Knockout.getVersion().startsWith("1.20.4") || Knockout.getVersion().startsWith("1.20.5") || Knockout.getVersion().startsWith("1.20.6") || Knockout.getVersion().startsWith("1.21");
     }
 
     private boolean canBeRevivedBy(Player revivingPlayer, Player knockedOutPlayer, Location reviveLocation) {
