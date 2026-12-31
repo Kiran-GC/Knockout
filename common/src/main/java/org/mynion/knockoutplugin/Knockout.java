@@ -94,7 +94,7 @@ public final class Knockout extends JavaPlugin {
                 for (NpcModel npc : new ArrayList<>(NpcManager.getNPCs())) {
                     if (npc.isEnding()) continue;
                     storage.save(npc);
-                    NpcManager.endKnockout(npc.getPlayer(), false);
+                    NpcManager.detachKnockout(npc.getPlayer());
                 }
             } else {
                 NpcManager.endAllKnockouts();

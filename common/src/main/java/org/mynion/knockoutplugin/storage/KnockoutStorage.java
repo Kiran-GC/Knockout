@@ -83,7 +83,7 @@ public final class KnockoutStorage implements AutoCloseable {
             statement.setString(1, id.toString());
             statement.executeUpdate();
         } catch (SQLException e) {
-            plugin.getLogger().log(Level.SEVERE, "Could not remove restored knockout for " + id, e);
+            plugin.getLogger().log(Level.SEVERE, "Could not remove knockout record for " + id, e);
         }
     }
 

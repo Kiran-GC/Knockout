@@ -23,7 +23,8 @@ public class PlayerJoinListener implements Listener {
         if (snapshot != null) {
             new BukkitRunnable() {
                 @Override public void run() {
-                    if (!player.isOnline() || manager.npcExists(player)) return;
+                    if (!player.isOnline() || player.isDead() || manager.npcExists(player)) return;
+                    if (storage.find(player.getUniqueId()) == null) return;
                     try {
                         var killer = snapshot.killerId() == null ? null : Bukkit.getEntity(snapshot.killerId());
                         var source = DamageSource.builder(DamageType.GENERIC);

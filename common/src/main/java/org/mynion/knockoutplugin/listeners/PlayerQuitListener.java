@@ -18,7 +18,7 @@ public class PlayerQuitListener implements Listener {
             boolean endOnQuit = Knockout.getPlugin().getConfig().getBoolean("end-knockout-on-quit");
             if (stopping || !endOnQuit) {
                 if (storage != null) storage.save(manager.getNpc(player));
-                manager.endKnockout(player, false);
+                manager.detachKnockout(player);
             } else {
                 manager.endKnockout(player, Knockout.getPlugin().getConfig().getBoolean("death-on-end"));
             }

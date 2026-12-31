@@ -43,6 +43,25 @@ class KnockoutStorageTest {
     }
 
     @Test
+    void clearingAStaleRecordSurvivesRestart() {
+        UUID id = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+        var stale = new KnockoutSnapshot(id, 25, 7, GameMode.SURVIVAL, null);
+        var remaining = new KnockoutSnapshot(other, 10, 5, GameMode.ADVENTURE, null);
+        try (var storage = new KnockoutStorage(plugin(), true)) {
+            storage.save(stale);
+            storage.save(remaining);
+        }
+        try (var storage = new KnockoutStorage(plugin(), true)) {
+            storage.remove(id);
+            storage.remove(id);
+        }
+        try (var storage = new KnockoutStorage(plugin(), true)) {
+            assertNull(storage.find(id));
+            assertEquals(remaining, storage.find(other));
+        }
+    }
+    @Test
     void disabledStorageUsesMemoryOnly() {
         UUID id = UUID.randomUUID();
         var snapshot = new KnockoutSnapshot(id, 12, 4, GameMode.SURVIVAL, null);

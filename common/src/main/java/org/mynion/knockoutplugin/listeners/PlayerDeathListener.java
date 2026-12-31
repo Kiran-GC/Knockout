@@ -27,6 +27,8 @@ public class PlayerDeathListener implements Listener {
     public void onPlayerDeath(PlayerDeathEvent e) {
         NpcManager NpcManager = Knockout.getNpcManager();
         Player p = e.getEntity();
+        var storage = Knockout.getStorage();
+        if (storage != null && storage.find(p.getUniqueId()) != null) storage.remove(p.getUniqueId());
 
         for (Player player : Bukkit.getServer().getOnlinePlayers()) {
             if (player.hasMetadata("KnockoutLooting") && ((UUID) ((MetadataValue) player.getMetadata("KnockoutLooting").get(0)).value()).equals(p.getUniqueId())) {

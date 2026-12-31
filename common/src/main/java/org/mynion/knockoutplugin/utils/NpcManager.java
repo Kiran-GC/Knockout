@@ -141,8 +141,18 @@ public class NpcManager {
 
     // End knockout for a player
     public void endKnockout(Player p, boolean killPlayer) {
+        finishKnockout(p, killPlayer, false);
+    }
+
+    // Remove the live entity after saving a snapshot for an offline player.
+    public void detachKnockout(Player p) {
+        finishKnockout(p, false, true);
+    }
+
+    private void finishKnockout(Player p, boolean killPlayer, boolean preserveSnapshot) {
         NpcModel npc = getNpc(p);
         if (npc == null || npc.isEnding()) return;
+        if (!preserveSnapshot && Knockout.getStorage() != null) Knockout.getStorage().remove(p.getUniqueId());
         GameMode previousGameMode = npc.getPreviousGameMode();
 
         endKnockoutTemporary(p, killPlayer);
