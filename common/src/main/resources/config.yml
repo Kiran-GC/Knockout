@@ -261,3 +261,6 @@ console-after-knockout-commands:
 # Run console commands after revive.
 console-after-revive-commands:
   -
+# Save disconnected and shutdown knockouts to plugins/Knockout/knockouts.db.
+# Offline timers are paused. Normal quits still follow end-knockout-on-quit.
+persist-knockouts: true

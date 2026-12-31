@@ -17,11 +17,18 @@ import org.mynion.knockoutplugin.listeners.cancelled.*;
 import org.mynion.knockoutplugin.utils.*;
 
 import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.logging.Level;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.mynion.knockoutplugin.storage.KnockoutStorage;
 
 public final class Knockout extends JavaPlugin {
     private static Plugin plugin;
     private static NpcManager NpcManager;
     private static String version;
+    private static KnockoutStorage storage;
 
     @Override
     public void onEnable() {
@@ -41,6 +48,8 @@ public final class Knockout extends JavaPlugin {
 
         getConfig().options().copyDefaults(true);
         saveDefaultConfig();
+        addStorageConfigIfMissing();
+        storage = new KnockoutStorage(this, getConfig().getBoolean("persist-knockouts", true));
         loadAliases();
         getServer().getPluginManager().registerEvents(new PlayerDamageListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerSneakListener(), this);
@@ -80,7 +89,21 @@ public final class Knockout extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (NpcManager != null) NpcManager.endAllKnockouts();
+        if (NpcManager != null) {
+            if (storage != null && storage.isEnabled()) {
+                for (NpcModel npc : new ArrayList<>(NpcManager.getNPCs())) {
+                    if (npc.isEnding()) continue;
+                    storage.save(npc);
+                    NpcManager.endKnockout(npc.getPlayer(), false);
+                }
+            } else {
+                NpcManager.endAllKnockouts();
+            }
+        }
+        if (storage != null) {
+            storage.close();
+            storage = null;
+        }
 
         for (Player player : this.getServer().getOnlinePlayers()) {
             if (player.hasMetadata("KnockoutLooting")) {
@@ -88,6 +111,23 @@ public final class Knockout extends JavaPlugin {
                 player.removeMetadata("KnockoutLooting", this);
             }
         }
+    }
+
+    private void addStorageConfigIfMissing() {
+        var file = getDataFolder().toPath().resolve("config.yml");
+        if (!Files.exists(file)) return;
+        // Append only the new setting so existing values, formatting and comments stay intact.
+        if (YamlConfiguration.loadConfiguration(file.toFile()).getKeys(false).contains("persist-knockouts")) return;
+        try {
+            Files.writeString(file, "\n# Save offline and shutdown knockouts to SQLite. Restart to apply.\npersist-knockouts: true\n",
+                    StandardOpenOption.APPEND);
+        } catch (Exception e) {
+            getLogger().log(Level.WARNING, "Could not append the storage setting to config.yml", e);
+        }
+    }
+
+    public static KnockoutStorage getStorage() {
+        return storage;
     }
 
     private void loadAliases() {

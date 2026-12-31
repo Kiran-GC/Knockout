@@ -1,30 +1,39 @@
 package org.mynion.knockoutplugin.listeners;
 
-import org.bukkit.entity.Player;
+import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.mynion.knockoutplugin.Knockout;
-import org.mynion.knockoutplugin.utils.NpcManager;
 
 public class PlayerQuitListener implements Listener {
     @EventHandler
-    public void onPlayerQuit(PlayerQuitEvent e) {
-        NpcManager NpcManager = Knockout.getNpcManager();
-        Player p = e.getPlayer();
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        var player = event.getPlayer();
+        var manager = Knockout.getNpcManager();
+        var storage = Knockout.getStorage();
 
-        // End knockout or end temporary and knockout again when player rejoins
-        if (NpcManager.npcExists(p)) {
-            if(Knockout.getPlugin().getConfig().getBoolean("end-knockout-on-quit")){
-                NpcManager.endKnockout(p, Knockout.getPlugin().getConfig().getBoolean("death-on-end"));
+        if (manager.npcExists(player)) {
+            boolean stopping = isServerStopping();
+            boolean endOnQuit = Knockout.getPlugin().getConfig().getBoolean("end-knockout-on-quit");
+            if (stopping || !endOnQuit) {
+                if (storage != null) storage.save(manager.getNpc(player));
+                manager.endKnockout(player, false);
             } else {
-                NpcManager.endKnockoutTemporary(p, false);
+                manager.endKnockout(player, Knockout.getPlugin().getConfig().getBoolean("death-on-end"));
             }
         }
 
-        if (e.getPlayer().hasMetadata("KnockoutLooting")) {
-            e.getPlayer().removeMetadata("KnockoutLooting", Knockout.getPlugin());
+        if (player.hasMetadata("KnockoutLooting")) {
+            player.removeMetadata("KnockoutLooting", Knockout.getPlugin());
         }
+    }
 
+    private boolean isServerStopping() {
+        try {
+            return Boolean.TRUE.equals(Bukkit.class.getMethod("isStopping").invoke(null));
+        } catch (ReflectiveOperationException ignored) {
+            return false;
+        }
     }
 }

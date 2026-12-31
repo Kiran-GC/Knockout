@@ -12,7 +12,7 @@ Windows run
     .\paper-26.3\gradlew.bat -p paper-26.3 build
 
 On Unix use `./paper-26.3/gradlew -p paper-26.3 build`.
-The output is `paper-26.3/build/libs/Knockout-Paper-1.7.0-paper26.3.jar`.
+The output is `paper-26.3/build/libs/Knockout-Paper-1.7.0-paper26.3-storage.jar`.
 The wrapper downloads Gradle and Paper's development bundle on first use.
 
 This build targets Paper 26.3 using Mojang mappings. It does not bundle the
@@ -49,3 +49,21 @@ with death-on-end enabled and WorldGuard region overrides. This build still
 targets Paper 26.3 only. Separate adapters are needed for 26.1 and 26.2.
 
 The Gradle Shadow task relocates bStats into org.mynion.bstats before packaging.
+## SQLite persistence
+
+`persist-knockouts: true` enables SQLite storage in
+`plugins/Knockout/knockouts.db`. Existing config files receive only this missing
+setting, appended without rewriting existing values or comments. Restart the
+server after changing it.
+
+Active knockouts stay in memory. A normal disconnect saves a snapshot when
+`end-knockout-on-quit: false`. When that setting is true, the normal quit
+behavior remains in effect. During server shutdown, active knockouts are saved
+regardless of the quit setting. The timer pauses while offline. A restored
+snapshot is deleted after successful rejoin.
+
+Snapshots contain the remaining time, health, previous game mode and killer
+UUID. If the killer is no longer loaded, the original damage source cannot be
+reconstructed. Unexpected crashes can lose active knockouts because they are
+not written continuously. If SQLite cannot open or write, the plugin logs the
+error and retains the snapshot in memory for the current session.

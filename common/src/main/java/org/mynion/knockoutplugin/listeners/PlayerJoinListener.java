@@ -1,53 +1,48 @@
 package org.mynion.knockoutplugin.listeners;
 
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.mynion.knockoutplugin.Knockout;
-import org.mynion.knockoutplugin.utils.NpcManager;
-import org.mynion.knockoutplugin.utils.NpcModel;
+
+import java.util.logging.Level;
 
 public class PlayerJoinListener implements Listener {
     @EventHandler
-    public void onPlayerJoin(PlayerJoinEvent e) {
-        Player p = e.getPlayer();
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        var player = event.getPlayer();
+        var manager = Knockout.getNpcManager();
+        var storage = Knockout.getStorage();
+        manager.endKnockoutEffects(player);
+        var snapshot = storage == null ? null : storage.find(player.getUniqueId());
 
-        NpcManager NpcManager = Knockout.getNpcManager();
-        NpcManager.endKnockoutEffects(p);
-
-        if (Knockout.getPlugin().getConfig().getBoolean("end-knockout-on-quit")) return;
-
-        // Restart knockout if a player left the server and joined again
-        if (NpcManager.npcExists(p.getUniqueId())) {
-            NpcModel npc = NpcManager.getNpc(p.getUniqueId());
-
-            Entity killer = npc.getKiller();
-            int timer = npc.getKnockoutCooldown();
-            double health = npc.getPlayer().getHealth();
-            boolean isNewNpcDead = npc.isDead();
-            NpcManager.getNPCs().remove(npc);
-
-            // Delay new knockout to fix hologram issues
+        if (snapshot != null) {
             new BukkitRunnable() {
-
-                @Override
-                public void run() {
-                    int newTimer = timer;
-                    if (newTimer <= 0) newTimer = 5;
-                    NpcManager.knockoutPlayer(p, killer, newTimer);
-                    p.setHealth(health);
-                    if (isNewNpcDead) {
-                        NpcManager.endKnockout(p, Knockout.getPlugin().getConfig().getBoolean("death-on-end"));
+                @Override public void run() {
+                    if (!player.isOnline() || manager.npcExists(player)) return;
+                    try {
+                        var killer = snapshot.killerId() == null ? null : Bukkit.getEntity(snapshot.killerId());
+                        manager.knockoutPlayer(player, killer, snapshot.seconds(), snapshot.previousMode());
+                        var npc = manager.getNpc(player);
+                        if (npc == null) return;
+                        var source = DamageSource.builder(DamageType.GENERIC);
+                        if (killer != null) source.withCausingEntity(killer);
+                        var restoredSource = source.build();
+                        npc.setKnockoutDamageSource(restoredSource);
+                        npc.setLastDamageSource(restoredSource);
+                        player.setHealth(Math.max(0.01, Math.min(snapshot.health(), player.getMaxHealth())));
+                        storage.remove(player.getUniqueId());
+                    } catch (RuntimeException e) {
+                        Knockout.getPlugin().getLogger().log(Level.SEVERE, "Could not restore knockout for " + player.getUniqueId(), e);
                     }
                 }
-            }.runTaskLater(Knockout.getPlugin(), 0);
+            }.runTaskLater(Knockout.getPlugin(), 1);
         }
 
-        NpcManager.refreshNPCsForPlayer(p);
-
+        manager.refreshNPCsForPlayer(player);
     }
 }

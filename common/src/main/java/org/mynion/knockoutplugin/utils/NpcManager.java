@@ -36,6 +36,10 @@ public class NpcManager {
 
     // Knockout a player
     public void knockoutPlayer(Player p, @Nullable Entity damager, int time) {
+        knockoutPlayer(p, damager, time, p.getGameMode());
+    }
+
+    public void knockoutPlayer(Player p, @Nullable Entity damager, int time, GameMode previousMode) {
 
         // Drop all carried knocked out players
         p.getPassengers().stream()
@@ -44,7 +48,7 @@ public class NpcManager {
                 .filter(this::npcExists)
                 .forEach(knockedOutPlayer -> dropPlayer(knockedOutPlayer, p));
 
-        GameMode playerGameMode = p.getGameMode();
+        GameMode playerGameMode = previousMode;
 
         // Has to be done before creating NPC
         applyKnockoutEffects(p);

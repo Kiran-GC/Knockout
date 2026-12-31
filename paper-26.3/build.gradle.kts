@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "org.mynion"
-version = "1.7.0-paper26.3"
+version = "1.7.0-paper26.3-storage"
 
 repositories {
     mavenCentral()
@@ -26,6 +26,7 @@ dependencies {
 
     implementation("jline:jline:2.12.1")
     implementation("org.bstats:bstats-bukkit:3.0.2")
+    implementation("org.xerial:sqlite-jdbc:3.49.1.0") { isTransitive = false }
 }
 
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }
@@ -45,7 +46,7 @@ tasks.assemble { dependsOn(tasks.shadowJar) }
 tasks.processResources {
     inputs.property("pluginVersion", project.version.toString())
     filesMatching("plugin.yml") {
-        filter { line -> line.replace("version: 1.6.1", "version: 1.7.0-paper26.3").replace("api-version: '1.19'", "api-version: '26.3'").replace("softdepend: [TAB, PlaceholderAPI, WorldGuard]", "softdepend: [TAB, PlaceholderAPI, WorldGuard, PvPManager]") }
+        filter { line -> line.replace("version: 1.6.1", "version: 1.7.0-paper26.3-storage").replace("api-version: '1.19'", "api-version: '26.3'").replace("softdepend: [TAB, PlaceholderAPI, WorldGuard]", "softdepend: [TAB, PlaceholderAPI, WorldGuard, PvPManager]") }
     }
 }
 
@@ -53,6 +54,7 @@ tasks.processResources {
 
 dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
+    testImplementation("io.papermc.paper:paper-api:26.3.build.278-stable")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 tasks.test { useJUnitPlatform() }
