@@ -1,5 +1,6 @@
 plugins {
     java
+    id("com.gradleup.shadow") version "9.2.2"
     id("io.papermc.paperweight.userdev") version "2.0.0-beta.24"
 }
 
@@ -32,12 +33,14 @@ sourceSets.main {
     java.srcDir("../common/src/main/java")
     resources.srcDir("../common/src/main/resources")
 }
-tasks.jar {
+tasks.jar { enabled = false }
+tasks.shadowJar {
     archiveBaseName.set("Knockout-Paper")
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from(configurations.runtimeClasspath.get().map { if (it.isDirectory) it else zipTree(it) })
+    archiveClassifier.set("")
+    relocate("org.bstats", "org.mynion.bstats")
+    from("../LICENSE") { into("META-INF") }
 }
-
+tasks.assemble { dependsOn(tasks.shadowJar) }
 
 tasks.processResources {
     inputs.property("pluginVersion", project.version.toString())
@@ -47,9 +50,6 @@ tasks.processResources {
 }
 
 
-tasks.jar {
-    from("../LICENSE") { into("META-INF") }
-}
 
 dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")

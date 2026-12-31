@@ -47,3 +47,5 @@ The original 1.7.0 implementation was not available in the public source
 checkout. These changes require in-game verification, particularly timeout
 with death-on-end enabled and WorldGuard region overrides. This build still
 targets Paper 26.3 only. Separate adapters are needed for 26.1 and 26.2.
+
+The Gradle Shadow task relocates bStats into org.mynion.bstats before packaging.
